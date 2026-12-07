@@ -1,27 +1,22 @@
-
-name: Deploy Discord Bot
+name: Send Hello to Discord
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'worker.js'
-      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  send-hello:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy Worker
-        uses: cloudflare/wrangler-action@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy worker.js --name discord-hello-button --var DISCORD_CHANNEL_ID:${{ secrets.DISCORD_CHANNEL_ID }}
+          node-version: "22"
+
+      - name: Send "Hello! 👋" to Discord
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+        run: node scripts/send-hello.js
