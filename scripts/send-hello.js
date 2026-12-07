@@ -1,38 +1,42 @@
-const MESSAGE_TEXT = "Hello! 👋";
+const token = process.env.DISCORD_BOT_TOKEN;
+const channelId = process.env.DISCORD_CHANNEL_ID;
+const content = "Hello! 👋";
 
-function readRequiredEnv(name) {
-  const value = process.env[name];
-  if (!value || !value.trim()) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value.trim();
+if (!token || !token.trim()) {
+  console.error("Missing DISCORD_BOT_TOKEN secret.");
+  process.exit(1);
 }
 
-async function main() {
-  const token = readRequiredEnv("DISCORD_BOT_TOKEN");
-  const channelId = readRequiredEnv("DISCORD_CHANNEL_ID");
+if (!channelId || !channelId.trim()) {
+  console.error("Missing DISCORD_CHANNEL_ID secret.");
+  process.exit(1);
+}
 
-  const url = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bot ${token}`,
-      "Content-Type": "application/json",
-      "User-Agent": "DiscordHelloButton (https://github.com/BotTime63/discord-hello-button-101.1, 1.0.0)"
-    },
-    body: JSON.stringify({ content: MESSAGE_TEXT })
-  });
+async function run() {
+  const cleanChannelId = channelId.trim();
+  const res = await fetch(
+    `https://discord.com/api/v10/channels/${encodeURIComponent(cleanChannelId)}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${token.trim()}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ content })
+    }
+  );
 
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Discord API ${res.status}: ${body}`);
+    const errText = await res.text();
+    console.error(`Discord error ${res.status}: ${errText}`);
+    process.exit(1);
   }
 
-  const msg = await res.json();
-  console.log(`Sent "${MESSAGE_TEXT}" (id: ${msg.id})`);
+  const data = await res.json();
+  console.log(`Sent "${content}" to channel ${cleanChannelId} (id: ${data.id}).`);
 }
 
-main().catch((err) => {
-  console.error(err.message);
+run().catch((err) => {
+  console.error(err);
   process.exit(1);
 });
