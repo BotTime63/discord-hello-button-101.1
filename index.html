@@ -135,8 +135,8 @@
   <main class="card">
     <h1>Hello Discord!</h1>
     <p class="subtitle">
-      Click <strong>Send Hello</strong> to trigger the GitHub Actions workflow that sends
-      <code>Hello! 👋</code> to your Discord channel using repository secrets.
+      Click <strong>Send Hello</strong> to prepare the GitHub Actions workflow trigger for
+      <code>Hello! 👋</code> using your repository secrets.
     </p>
 
     <div class="actions">
@@ -157,8 +157,7 @@
 
     <p class="note">
       Security note: GitHub Pages is static hosting. Your <code>DISCORD_BOT_TOKEN</code> and
-      <code>DISCORD_CHANNEL_ID</code> stay safely inside GitHub Actions secrets and never appear in
-      browser code.
+      <code>DISCORD_CHANNEL_ID</code> stay inside GitHub Actions secrets and never enter browser code.
     </p>
   </main>
 
@@ -176,7 +175,7 @@
       if (!navigator.onLine) {
         setStatus(
           "error",
-          "Failure: Your browser appears to be offline. Check your connection and try again."
+          "Failure: Browser is offline. Check your connection and try again."
         );
         return;
       }
@@ -187,12 +186,12 @@
         }
         setStatus(
           "success",
-          `Success: Workflow link copied. Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> in GitHub Actions and click <strong>Run workflow</strong> to post <code>Hello! 👋</code>.`
+          `Success: Workflow link copied. Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> and click <strong>Run workflow</strong> to send <code>Hello! 👋</code>.`
         );
       } catch (_err) {
         setStatus(
           "success",
-          `Success: Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> in GitHub Actions and click <strong>Run workflow</strong> to post <code>Hello! 👋</code>.`
+          `Success: Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> and click <strong>Run workflow</strong> to send <code>Hello! 👋</code>.`
         );
       }
     });
