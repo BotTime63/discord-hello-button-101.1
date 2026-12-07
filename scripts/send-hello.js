@@ -1,42 +1,38 @@
 const MESSAGE_TEXT = "Hello! 👋";
 
 function readRequiredEnv(name) {
-  const raw = process.env[name];
-  if (!raw || !raw.trim()) {
+  const value = process.env[name];
+  if (!value || !value.trim()) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
-  return raw.trim();
+  return value.trim();
 }
 
-async function sendHelloMessage() {
-  // Read secrets from step-scoped environment variables only; never log their values.
-  const botToken = readRequiredEnv("DISCORD_BOT_TOKEN");
+async function main() {
+  const token = readRequiredEnv("DISCORD_BOT_TOKEN");
   const channelId = readRequiredEnv("DISCORD_CHANNEL_ID");
 
-  const endpoint = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
-
-  const response = await fetch(endpoint, {
+  const url = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
+  const res = await fetch(url, {
     method: "POST",
     headers: {
-      Authorization: `Bot ${botToken}`,
+      Authorization: `Bot ${token}`,
       "Content-Type": "application/json",
       "User-Agent": "DiscordHelloButton (https://github.com/BotTime63/discord-hello-button-101.1, 1.0.0)"
     },
-    body: JSON.stringify({
-      content: MESSAGE_TEXT
-    })
+    body: JSON.stringify({ content: MESSAGE_TEXT })
   });
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Discord API returned ${response.status} ${response.statusText}: ${errorText}`);
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Discord API ${res.status}: ${body}`);
   }
 
-  const createdMessage = await response.json();
-  console.log(`Sent "${MESSAGE_TEXT}" to Discord (message id: ${createdMessage.id}).`);
+  const msg = await res.json();
+  console.log(`Sent "${MESSAGE_TEXT}" (id: ${msg.id})`);
 }
 
-sendHelloMessage().catch((err) => {
-  console.error(`Failed to send Discord message: ${err.message}`);
+main().catch((err) => {
+  console.error(err.message);
   process.exit(1);
 });
