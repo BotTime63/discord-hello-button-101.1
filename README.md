@@ -1,4 +1,4 @@
-# Discord Hello Button (`discord-hello-button-101.1`)
+# GitHub Secrets + GitHub Account Token + Discord Hello Button = Send Message to Discord Thingy (`discord-hello-button-101.1`)
 
 Live page: https://bottime63.github.io/discord-hello-button-101.1/
 
