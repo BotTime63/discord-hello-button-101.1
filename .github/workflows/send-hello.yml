@@ -3,10 +3,6 @@ name: Send Hello to Discord
 on:
   workflow_dispatch:
 
-concurrency:
-  group: send-hello-discord
-  cancel-in-progress: false
-
 jobs:
   send-hello:
     runs-on: ubuntu-latest
