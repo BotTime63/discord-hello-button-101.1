@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hello Discord!</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --ok-bg: #14532d;
+      --ok-border: #22c55e;
+      --err-bg: #450a0a;
+      --err-border: #ef4444;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -16,55 +31,107 @@
       place-items: center;
       padding: 1.5rem;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      background: var(--bg);
+      color: var(--text);
     }
 
     .card {
       width: 100%;
-      max-width: 440px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 2rem;
-      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
     h1 {
-      margin: 0 0 0.6rem;
-      font-size: 1.8rem;
+      margin: 0 0 0.5rem;
+      font-size: 1.85rem;
     }
 
     p {
-      margin: 0 0 1.5rem;
-      color: #cbd5e1;
+      margin: 0 0 1.25rem;
+      color: var(--muted);
       line-height: 1.5;
+      font-size: 0.95rem;
     }
 
-    .btn {
-      display: inline-block;
-      width: 100%;
-      padding: 0.9rem 1.25rem;
-      border-radius: 10px;
-      background: #5865f2;
-      color: #ffffff;
-      text-decoration: none;
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 0.9rem;
       font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
       font-size: 1rem;
     }
 
-    .btn:hover {
-      background: #4752c4;
+    input[type="password"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.9rem 1.4rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .status {
       margin-top: 1.25rem;
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
       border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .status.success {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #dcfce7;
+    }
+
+    .status.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: #fee2e2;
+    }
+
+    .hint {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
       line-height: 1.45;
     }
   </style>
@@ -72,29 +139,82 @@
 <body>
   <main class="card">
     <h1>Hello Discord!</h1>
-    <p>Opens the GitHub Action that uses <code>DISCORD_BOT_TOKEN</code> and <code>DISCORD_CHANNEL_ID</code> to send <strong>Hello! 👋</strong>.</p>
+    <p>Autofill or paste your fine-grained GitHub token (Actions: Read and write) and tap <strong>Send Hello</strong> to post <strong>Hello! 👋</strong> to Discord.</p>
 
-    <a
-      id="send-hello-btn"
-      class="btn"
-      href="https://github.com/BotTime63/discord-hello-button-101.1/actions/workflows/send-hello.yml"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Send Hello
-    </a>
+    <form id="hello-form">
+      <div class="field">
+        <label for="gh-token">GitHub Token</label>
+        <input
+          id="gh-token"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="github_pat_..."
+          required
+        />
+      </div>
 
-    <div id="status" class="status">
-      Tap <strong>Send Hello</strong>, then tap <strong>Run workflow</strong> on GitHub.
+      <button id="send-hello-btn" type="submit">Send Hello</button>
+    </form>
+
+    <div id="status-box" class="status" role="status" aria-live="polite">
+      Ready. Token stays only in memory during this session and is never saved in repo code.
     </div>
+
+    <p class="hint">
+      Scope tip: Use a fine-grained token limited to <code>BotTime63/discord-hello-button-101.1</code> with <strong>Actions: Read and write</strong>.
+    </p>
   </main>
 
   <script>
-    const btn = document.getElementById("send-hello-btn");
-    const status = document.getElementById("status");
+    const DISPATCH_URL =
+      "https://api.github.com/repos/BotTime63/discord-hello-button-101.1/actions/workflows/send-hello.yml/dispatches";
 
-    btn.addEventListener("click", () => {
-      status.textContent = "Opened Send Hello to Discord. Tap Run workflow there to send Hello! 👋.";
+    const form = document.getElementById("hello-form");
+    const tokenInput = document.getElementById("gh-token");
+    const button = document.getElementById("send-hello-btn");
+    const statusBox = document.getElementById("status-box");
+
+    function showStatus(kind, text) {
+      statusBox.className = kind ? `status ${kind}` : "status";
+      statusBox.textContent = text;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const token = tokenInput.value.trim();
+      if (!token) {
+        showStatus("error", "Failed: Enter a GitHub token first.");
+        return;
+      }
+
+      button.disabled = true;
+      showStatus("", "Triggering GitHub Action...");
+
+      try {
+        const res = await fetch(DISPATCH_URL, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          body: JSON.stringify({ ref: "main" })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `GitHub API returned ${res.status}`);
+        }
+
+        showStatus("success", "Triggered! Check Discord on your iPhone in a few seconds for Hello! 👋");
+      } catch (err) {
+        showStatus("error", `Failed: ${err.message}`);
+      } finally {
+        button.disabled = false;
+      }
     });
   </script>
 </body>
