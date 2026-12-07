@@ -1,44 +1,42 @@
-const token = process.env.DISCORD_BOT_TOKEN;
-const channelId = process.env.DISCORD_CHANNEL_ID;
-const messageContent = "Hello! 👋";
+const MESSAGE_TEXT = "Hello! 👋";
 
-if (!token || !token.trim()) {
-  console.error("Missing DISCORD_BOT_TOKEN environment variable.");
-  process.exit(1);
+function readRequiredEnv(name) {
+  const raw = process.env[name];
+  if (!raw || !raw.trim()) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return raw.trim();
 }
 
-if (!channelId || !channelId.trim()) {
-  console.error("Missing DISCORD_CHANNEL_ID environment variable.");
-  process.exit(1);
-}
+async function sendHelloMessage() {
+  // Read secrets from step-scoped environment variables only; never log their values.
+  const botToken = readRequiredEnv("DISCORD_BOT_TOKEN");
+  const channelId = readRequiredEnv("DISCORD_CHANNEL_ID");
 
-const cleanChannelId = channelId.trim();
-const url = `https://discord.com/api/v10/channels/${encodeURIComponent(cleanChannelId)}/messages`;
+  const endpoint = `https://discord.com/api/v10/channels/${encodeURIComponent(channelId)}/messages`;
 
-async function sendHello() {
-  const response = await fetch(url, {
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: {
-      Authorization: `Bot ${token.trim()}`,
+      Authorization: `Bot ${botToken}`,
       "Content-Type": "application/json",
-      "User-Agent": "DiscordBot (https://github.com/BotTime63/discord-hello-button-101.1, 1.0.0)"
+      "User-Agent": "DiscordHelloButton (https://github.com/BotTime63/discord-hello-button-101.1, 1.0.0)"
     },
     body: JSON.stringify({
-      content: messageContent
+      content: MESSAGE_TEXT
     })
   });
 
   if (!response.ok) {
-    const errorBody = await response.text();
-    console.error(`Discord API request failed (${response.status} ${response.statusText}): ${errorBody}`);
-    process.exit(1);
+    const errorText = await response.text();
+    throw new Error(`Discord API returned ${response.status} ${response.statusText}: ${errorText}`);
   }
 
-  const data = await response.json();
-  console.log(`Sent "${messageContent}" to channel ${cleanChannelId} (message ID: ${data.id}).`);
+  const createdMessage = await response.json();
+  console.log(`Sent "${MESSAGE_TEXT}" to Discord (message id: ${createdMessage.id}).`);
 }
 
-sendHello().catch((err) => {
-  console.error("Unexpected error sending Discord message:", err);
+sendHelloMessage().catch((err) => {
+  console.error(`Failed to send Discord message: ${err.message}`);
   process.exit(1);
 });
