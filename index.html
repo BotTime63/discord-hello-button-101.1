@@ -113,7 +113,7 @@
   </main>
 
   <script>
-    // Replace with your deployed trigger endpoint URL once set up
+    // Replace with your deployed trigger endpoint URL (for example, your Cloudflare Worker URL)
     const TRIGGER_URL = "https://YOUR-TRIGGER-ENDPOINT-URL.example.com";
 
     const button = document.getElementById("send-hello-btn");
@@ -125,6 +125,11 @@
     }
 
     button.addEventListener("click", async () => {
+      if (!TRIGGER_URL || TRIGGER_URL.includes("YOUR-TRIGGER-ENDPOINT-URL")) {
+        showStatus("error", "Failed: Replace TRIGGER_URL in index.html with your live endpoint URL.");
+        return;
+      }
+
       button.disabled = true;
       showStatus("", "Sending request...");
 
