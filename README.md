@@ -5,6 +5,10 @@
 Link: Visit my Discord Hello Button project
 🚀 VISIT MY DISCORD HELLO BUTTON PROJECT
 
-https://github.com/BotTime63/discord-hello-button-101.1
+https://bottime63.github.io/discord-hello-button-101.1/
+and
+https://bottime63.github.io/discord-hello-button-101.1/
+and
+https://bottime63.github.io/discord-hello-button-101.1/
 
 Discord Hello Button — Click a button and send a Hello message directly to your Discord channel!
