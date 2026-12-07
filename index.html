@@ -36,7 +36,7 @@
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -47,48 +47,33 @@
     h1 {
       margin: 0 0 0.5rem;
       font-size: 1.85rem;
-      line-height: 1.2;
     }
 
-    .subtitle {
+    p {
       margin: 0 0 1.5rem;
       color: var(--muted);
       line-height: 1.5;
-      font-size: 0.98rem;
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      align-items: center;
-    }
-
-    button#send-hello-btn {
+    button {
+      width: 100%;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 0.85rem 1.4rem;
-      font-size: 1rem;
+      padding: 0.9rem 1.4rem;
+      font-size: 1.05rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
-    button#send-hello-btn:hover {
+    button:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    button#send-hello-btn:active {
-      transform: scale(0.98);
-    }
-
-    .secondary-link {
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .status {
@@ -98,8 +83,8 @@
       border: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.55);
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
+      font-size: 0.95rem;
+      line-height: 1.45;
     }
 
     .status.success {
@@ -113,86 +98,52 @@
       border-color: var(--err-border);
       color: #fee2e2;
     }
-
-    .note {
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    code {
-      background: rgba(15, 23, 42, 0.75);
-      padding: 0.15rem 0.4rem;
-      border-radius: 5px;
-      font-size: 0.85em;
-    }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>Hello Discord!</h1>
-    <p class="subtitle">
-      Click <strong>Send Hello</strong> to prepare the GitHub Actions workflow trigger for
-      <code>Hello! 👋</code> using your repository secrets.
-    </p>
+    <p>Tap once to trigger your GitHub Action and post <strong>Hello! 👋</strong> to Discord.</p>
 
-    <div class="actions">
-      <button id="send-hello-btn" type="button">Send Hello</button>
-      <a
-        class="secondary-link"
-        href="https://github.com/BotTime63/discord-hello-button-101.1/actions/workflows/send-hello.yml"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Open Actions Workflow
-      </a>
-    </div>
+    <button id="send-hello-btn" type="button">Send Hello</button>
 
     <div id="status-box" class="status" role="status" aria-live="polite">
-      Ready. No secrets are stored in this webpage.
+      Ready.
     </div>
-
-    <p class="note">
-      Security note: GitHub Pages is static hosting. Your <code>DISCORD_BOT_TOKEN</code> and
-      <code>DISCORD_CHANNEL_ID</code> stay inside GitHub Actions secrets and never enter browser code.
-    </p>
   </main>
 
   <script>
+    // Replace with your deployed trigger endpoint URL once set up
+    const TRIGGER_URL = "https://YOUR-TRIGGER-ENDPOINT-URL.example.com";
+
     const button = document.getElementById("send-hello-btn");
     const statusBox = document.getElementById("status-box");
-    const workflowUrl = "https://github.com/BotTime63/discord-hello-button-101.1/actions/workflows/send-hello.yml";
 
-    function setStatus(type, message) {
-      statusBox.className = type ? `status ${type}` : "status";
-      statusBox.innerHTML = message;
+    function showStatus(kind, text) {
+      statusBox.className = kind ? `status ${kind}` : "status";
+      statusBox.textContent = text;
     }
 
     button.addEventListener("click", async () => {
-      if (!navigator.onLine) {
-        setStatus(
-          "error",
-          "Failure: Browser is offline. Check your connection and try again."
-        );
-        return;
-      }
+      button.disabled = true;
+      showStatus("", "Sending request...");
 
       try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(workflowUrl);
+        const res = await fetch(TRIGGER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed (${res.status})`);
         }
-        setStatus(
-          "success",
-          `Success: Workflow link copied. Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> and click <strong>Run workflow</strong> to send <code>Hello! 👋</code>.`
-        );
-      } catch (_err) {
-        setStatus(
-          "success",
-          `Success: Open <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; font-weight: 600;">Send Hello to Discord</a> and click <strong>Run workflow</strong> to send <code>Hello! 👋</code>.`
-        );
+
+        showStatus("success", "Triggered! Check Discord on your iPhone for Hello! 👋");
+      } catch (err) {
+        showStatus("error", `Failed: ${err.message}`);
+      } finally {
+        button.disabled = false;
       }
     });
   </script>
