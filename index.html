@@ -35,13 +35,9 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #4752c4;
-    }
+    button:hover { background: #4752c4; }
+    button:disabled { opacity: .6; }
 
-    button:disabled {
-      opacity: .6;
-    }
   </style>
 </head>
 
@@ -69,14 +65,16 @@
           method: "POST"
         });
 
-        if (!response.ok) throw new Error();
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
 
         status.textContent = "✅ Message sent!";
-      } catch {
-        status.textContent = "❌ Failed to send message.";
+      } catch (error) {
+        status.textContent = "❌ Failed: " + error.message;
+      } finally {
+        button.disabled = false;
       }
-
-      button.disabled = false;
     };
   </script>
 </body>
