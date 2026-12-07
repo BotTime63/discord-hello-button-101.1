@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Send Hello message to Discord
+      - name: Send Hello to Discord
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
