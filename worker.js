@@ -12,8 +12,16 @@ export default {
     }
 
     if (request.method !== "POST") {
-      return new Response("Method not allowed", {
+      return new Response("Use POST", {
         status: 405,
+        headers
+      });
+    }
+
+    // Check that Cloudflare received our secrets.
+    if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_CHANNEL_ID) {
+      return new Response("Missing Discord Worker secrets.", {
+        status: 500,
         headers
       });
     }
@@ -24,7 +32,7 @@ export default {
         {
           method: "POST",
           headers: {
-            Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+            "Authorization": `Bot ${env.DISCORD_BOT_TOKEN}`,
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
@@ -33,18 +41,25 @@ export default {
         }
       );
 
+      const result = await discord.text();
+
       if (!discord.ok) {
-        return new Response("Discord message failed.", {
-          status: 502,
-          headers
-        });
+        return new Response(
+          `Discord API error (${discord.status}): ${result}`,
+          {
+            status: 502,
+            headers
+          }
+        );
       }
 
-      return new Response("Hello sent!", {
+      return new Response("Hello sent successfully!", {
+        status: 200,
         headers
       });
-    } catch {
-      return new Response("Server error.", {
+
+    } catch (error) {
+      return new Response(`Worker error: ${error.message}`, {
         status: 500,
         headers
       });
