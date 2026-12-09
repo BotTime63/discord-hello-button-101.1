@@ -37,7 +37,7 @@
 
     .card {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -69,7 +69,8 @@
       color: var(--text);
     }
 
-    input[type="password"] {
+    input[type="password"],
+    input[type="text"] {
       width: 100%;
       padding: 0.8rem 0.95rem;
       border-radius: 10px;
@@ -79,21 +80,32 @@
       font-size: 1rem;
     }
 
-    input[type="password"]:focus {
+    input:focus {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
+    .action-row {
+      display: flex;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+
+    .action-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+
     button {
-      width: 100%;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 0.9rem 1.4rem;
-      font-size: 1.05rem;
+      padding: 0.85rem 1.2rem;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     button:hover:not(:disabled) {
@@ -139,7 +151,7 @@
 <body>
   <main class="card">
     <h1>Hello Discord!</h1>
-    <p>Autofill or paste your fine-grained GitHub token (Actions: Read and write) and tap <strong>Send Hello</strong> to post <strong>Hello! 👋</strong> to Discord.</p>
+    <p>Enter your GitHub token, type anything you want to save, and tap <strong>Send Hello</strong>.</p>
 
     <form id="hello-form">
       <div class="field">
@@ -154,7 +166,18 @@
         />
       </div>
 
-      <button id="send-hello-btn" type="submit">Send Hello</button>
+      <div class="field">
+        <label for="custom-note">Saved Text &amp; Button</label>
+        <div class="action-row">
+          <input
+            id="custom-note"
+            name="note"
+            type="text"
+            placeholder="Type anything to save..."
+          />
+          <button id="send-hello-btn" type="submit">Send Hello</button>
+        </div>
+      </div>
     </form>
 
     <div id="status-box" class="status" role="status" aria-live="polite">
@@ -162,7 +185,7 @@
     </div>
 
     <p class="hint">
-      Scope tip: Use a fine-grained token limited to <code>BotTime63/discord-hello-button-101.1</code> with <strong>Actions: Read and write</strong>.
+      Scope tip: Fine-grained token for <code>BotTime63/discord-hello-button-101.1</code> needs <strong>Actions: Read and write</strong> (and <strong>Contents: Read and write</strong> if the workflow commits the file).
     </p>
   </main>
 
@@ -172,6 +195,7 @@
 
     const form = document.getElementById("hello-form");
     const tokenInput = document.getElementById("gh-token");
+    const noteInput = document.getElementById("custom-note");
     const button = document.getElementById("send-hello-btn");
     const statusBox = document.getElementById("status-box");
 
@@ -184,6 +208,8 @@
       event.preventDefault();
 
       const token = tokenInput.value.trim();
+      const note = noteInput.value.trim();
+
       if (!token) {
         showStatus("error", "Failed: Enter a GitHub token first.");
         return;
@@ -201,7 +227,10 @@
             "Content-Type": "application/json",
             "X-GitHub-Api-Version": "2022-11-28"
           },
-          body: JSON.stringify({ ref: "main" })
+          body: JSON.stringify({
+            ref: "main",
+            inputs: { note }
+          })
         });
 
         if (!res.ok) {
@@ -209,7 +238,8 @@
           throw new Error(errData.message || `GitHub API returned ${res.status}`);
         }
 
-        showStatus("success", "Triggered! Check Discord on your iPhone in a few seconds for Hello! 👋");
+        noteInput.value = "";
+        showStatus("success", "Triggered! Check Discord in a few seconds and watch the saved file update.");
       } catch (err) {
         showStatus("error", `Failed: ${err.message}`);
       } finally {
