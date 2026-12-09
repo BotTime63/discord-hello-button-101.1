@@ -2,7 +2,7 @@
 
 Live page: https://bottime63.github.io/discord-hello-button-101.1/
 
-A minimal, 100%-GitHub reference project showing how a static **GitHub Pages** button can securely trigger a **GitHub Actions** workflow that uses **GitHub Secrets** to post `"Hello! 👋"` to a Discord channel—with zero external hosting or servers.
+A minimal, 100%-GitHub reference project showing how a static **GitHub Pages** button can securely trigger a **GitHub Actions** workflow that uses **GitHub Secrets** to post `"Hello! 👋"` to a Discord channel—with zero external hosting or servers..
 
 ---
 
